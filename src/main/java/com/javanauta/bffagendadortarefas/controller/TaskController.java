@@ -2,10 +2,10 @@ package com.javanauta.bffagendadortarefas.controller;
 
 
 
-import com.javanauta.bffagendadortarefas.business.TarefasService;
-import com.javanauta.bffagendadortarefas.business.dto.in.TarefasDTORequest;
-import com.javanauta.bffagendadortarefas.business.dto.out.TarefasDTOResponse;
-import com.javanauta.bffagendadortarefas.business.enums.StatusNotificacaoEnum;
+import com.javanauta.bffagendadortarefas.business.TaskService;
+import com.javanauta.bffagendadortarefas.business.dto.in.TaskDTORequest;
+import com.javanauta.bffagendadortarefas.business.dto.out.TaskDTOResponse;
+import com.javanauta.bffagendadortarefas.business.enums.NotificationStatusEnum;
 import com.javanauta.bffagendadortarefas.infrastructure.security.SecurityConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -15,41 +15,40 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/tarefas")
+@RequestMapping("/tasks")
 @RequiredArgsConstructor
 @Tag(name = "Tarefas", description = "Cadastra tarefas de usuários")
 @SecurityRequirement(name = SecurityConfig.SECURITY_SCHEME)
-public class TarefasController {
+public class TaskController {
 
-    private final TarefasService tarefasService;
+    private final TaskService taskService;
 
     @PostMapping
-    @Operation(summary = "Salvar Tarefas de Usuários", description = "Cria um nova tarefa")
+    @Operation(summary = "Salvar tarefas de usuários", description = "Cria um nova tarefa")
     @ApiResponse(responseCode = "200", description = "Tarefa salva com sucesso")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
-    public ResponseEntity<TarefasDTOResponse> gravarTarefas(@RequestBody TarefasDTORequest dto,
+    public ResponseEntity<TaskDTOResponse> saveTasks(@RequestBody TaskDTORequest dto,
                                                             @RequestHeader (value = "Authorization", required = false) String token) {
-        return ResponseEntity.ok(tarefasService.gravarTarefa(token,dto));
+        return ResponseEntity.ok(taskService.saveTask(token,dto));
     }
 
 
-    @GetMapping("/eventos")
+    @GetMapping("/events")
     @Operation(summary = "Busca tarefas por período", description = "Busca tarefas cadastradas por período")
     @ApiResponse(responseCode = "200", description = "Tarefa encontradas")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
-    public ResponseEntity<List<TarefasDTOResponse>> buscarListaDeTarefasPorPeriodo(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)LocalDateTime dataInicial,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)LocalDateTime dataFinal,
+    public ResponseEntity<List<TaskDTOResponse>> findTaskListByPeriod(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
             @RequestHeader (name  = "Authorization", required = false) String token
             ){
 
-        return ResponseEntity.ok(tarefasService.bucasTarefasAgendadasPorPeriodo(dataInicial,dataFinal, token));
+        return ResponseEntity.ok(taskService.findScheduledTasksByPeriod(startDate, endDate, token));
 
     }
 
@@ -60,9 +59,9 @@ public class TarefasController {
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     @ApiResponse(responseCode = "403", description = "Email não encontrado")
     @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
-    public ResponseEntity<List<TarefasDTOResponse>> buscaTarefasPorEmail(@RequestHeader (name  = "Authorization", required =false) String token) {
-        List<TarefasDTOResponse> tarefas = tarefasService.buscaTarefasPorEmail(token);
-                return ResponseEntity.ok(tarefas);
+    public ResponseEntity<List<TaskDTOResponse>> findTasksByEmail(@RequestHeader(name = "Authorization", required = false) String token) {
+        List<TaskDTOResponse> tasks = taskService.findTasksByEmail(token);
+                return ResponseEntity.ok(tasks);
     }
 
     @DeleteMapping
@@ -71,9 +70,9 @@ public class TarefasController {
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     @ApiResponse(responseCode = "403", description = "Tarefa id não encontrado")
     @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
-    public ResponseEntity<Void> deletaTarefaPorId(@RequestParam("id") String id,
+    public ResponseEntity<Void> deleteTaskById(@RequestParam("id") String id,
                                                   @RequestHeader (name  = "Authorization", required =false) String token) {
-        tarefasService.deletaTerefaPorId(id, token);
+        taskService.deleteTaskById(id, token);
         return ResponseEntity.ok().build();
     }
 
@@ -83,10 +82,10 @@ public class TarefasController {
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     @ApiResponse(responseCode = "403", description = "Tarefa id não encontrado")
     @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
-    public ResponseEntity<TarefasDTOResponse> alteraStatusNotificacao(@RequestParam("status") StatusNotificacaoEnum status,
+    public ResponseEntity<TaskDTOResponse> changeNotificationStatus(@RequestParam("status") NotificationStatusEnum status,
                                                                       @RequestParam("id")  String id,
                                                                       @RequestHeader (name  = "Authorization", required =false) String token) {
-        return ResponseEntity.ok(tarefasService.alteraStatus(status, id, token));
+        return ResponseEntity.ok(taskService.changeStatus(status, id, token));
 
     }
 
@@ -96,10 +95,10 @@ public class TarefasController {
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     @ApiResponse(responseCode = "403", description = "Tarefa id não encontrado")
     @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
-    public ResponseEntity<TarefasDTOResponse> updateTarefas(@RequestBody TarefasDTORequest dto,
+    public ResponseEntity<TaskDTOResponse> updateTask(@RequestBody TaskDTORequest dto,
                                                             @RequestParam("id") String id,
                                                             @RequestHeader (name  = "Authorization", required =false) String token) {
-        return ResponseEntity.ok(tarefasService.updateTarefas(dto, id, token));
+        return ResponseEntity.ok(taskService.updateTask(dto, id, token));
     }
 
 }

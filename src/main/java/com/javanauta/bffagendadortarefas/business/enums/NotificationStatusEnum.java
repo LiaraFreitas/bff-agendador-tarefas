@@ -1,6 +1,6 @@
 package com.javanauta.bffagendadortarefas.business.enums;
 
-public enum StatusNotificacaoEnum {
+public enum NotificationStatusEnum {
 
     PENDENTE, NOTIFICADO, CANCELADO
 }

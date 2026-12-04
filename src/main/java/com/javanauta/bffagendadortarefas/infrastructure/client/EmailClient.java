@@ -1,6 +1,6 @@
 package com.javanauta.bffagendadortarefas.infrastructure.client;
 
-import com.javanauta.bffagendadortarefas.business.dto.out.TarefasDTOResponse;
+import com.javanauta.bffagendadortarefas.business.dto.out.TaskDTOResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 public interface EmailClient {
 
     @PostMapping
-    void  enviarEmail(@RequestBody TarefasDTOResponse dto);
+    void sendEmail(@RequestBody TaskDTOResponse dto);
 
 
     }

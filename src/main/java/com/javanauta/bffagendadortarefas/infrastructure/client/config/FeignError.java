@@ -7,7 +7,6 @@ import com.javanauta.bffagendadortarefas.infrastructure.exceptions.ResourceNotFo
 import com.javanauta.bffagendadortarefas.infrastructure.exceptions.UnauthorizedException;
 import feign.Response;
 import feign.codec.ErrorDecoder;
-import org.apache.commons.lang3.concurrent.ConcurrentException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -15,29 +14,30 @@ import java.util.Objects;
 
 public class FeignError implements ErrorDecoder {
 
+    public static final String ERROR = "Erro: ";
 
     @Override
-    public Exception decode(String s, Response response) {
+    public Exception decode(String methodKey, Response response) {
 
-        String mensagemErro = mensagemErro(response);
+        String errorMessage = readErrorMessage(response);
 
 
         switch (response.status()) {
             case 409:
-                return new ConflictException("Erro: " + mensagemErro);
+                return new ConflictException(ERROR + errorMessage);
             case 403:
-                return new ResourceNotFoundException("Erro: " + mensagemErro);
+                return new ResourceNotFoundException(ERROR + errorMessage);
             case 401:
-                return new UnauthorizedException("Erro: " + mensagemErro);
+                return new UnauthorizedException(ERROR + errorMessage);
             case 400:
-                return new IllegalArgumentException("Erro: " + mensagemErro);
+                return new IllegalArgumentException(ERROR + errorMessage);
             default:
-                return new BusinessException("Erro: " + mensagemErro);
+                return new BusinessException(ERROR + errorMessage);
 
         }
 
     }
-        private String mensagemErro (Response response){
+        private String readErrorMessage(Response response){
             //Vai transformar o body em uma string
             try {
                 if (Objects.isNull(response.body())) {

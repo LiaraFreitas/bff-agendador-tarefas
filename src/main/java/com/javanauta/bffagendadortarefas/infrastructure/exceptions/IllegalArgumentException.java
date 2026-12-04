@@ -5,7 +5,7 @@ public class IllegalArgumentException extends RuntimeException {
         super(message);
     }
 
-    public IllegalArgumentException(String mensagem, Throwable throwable) {
-        super(mensagem, throwable);
+    public IllegalArgumentException(String message, Throwable throwable) {
+        super(message, throwable);
     }
 }

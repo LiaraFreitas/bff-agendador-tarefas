@@ -1,6 +1,12 @@
 package com.javanauta.bffagendadortarefas.business.dto.in;
 
-import lombok.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
+
 
 @Getter
 @Setter
@@ -10,7 +16,7 @@ import lombok.*;
 public class LoginRequestDTO {
 
     private String email;
-    private String senha;
+    @JsonProperty("senha")
+    private String password;
 
 }
-

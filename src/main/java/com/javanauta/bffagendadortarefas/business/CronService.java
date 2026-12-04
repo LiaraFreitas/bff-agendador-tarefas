@@ -1,8 +1,7 @@
 package com.javanauta.bffagendadortarefas.business;
-
 import com.javanauta.bffagendadortarefas.business.dto.in.LoginRequestDTO;
-import com.javanauta.bffagendadortarefas.business.dto.out.TarefasDTOResponse;
-import com.javanauta.bffagendadortarefas.business.enums.StatusNotificacaoEnum;
+import com.javanauta.bffagendadortarefas.business.dto.out.TaskDTOResponse;
+import com.javanauta.bffagendadortarefas.business.enums.NotificationStatusEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,29 +17,29 @@ import java.util.List;
 public class CronService {
 
 
-    private final TarefasService tarefasService;
+    private final TaskService taskService;
     private final EmailService emailService;
-    private final UsuarioService usuarioService;
+    private final UserService userService;
 
     @Value("${usuario.email}")
     private String email;
 
     @Value("${usuario.senha}")
-    private String senha;
+    private String password;
 
     @Scheduled(cron = "${cron.horario}")
-    public void buscaTarefasProximaHora() {
-        String token = login(converteParaResquestDTO());
+    public void findTasksForNextHour() {
+        String token = login(convertToRequestDTO());
         log.info("Iniciada a busca de tarefas");
-        LocalDateTime horaAtual = LocalDateTime.now();
-        LocalDateTime horaFuturaMaisCinco = LocalDateTime.now().plusHours(1);
+        LocalDateTime currentHour = LocalDateTime.now();
+        LocalDateTime futureHour = LocalDateTime.now().plusHours(1);
 
-        List<TarefasDTOResponse> listaTarefas = tarefasService.bucasTarefasAgendadasPorPeriodo(horaAtual, horaFuturaMaisCinco, token);
-        log.info("Tarefas encontradas" + listaTarefas);
-        listaTarefas.forEach(tarefa -> {
-            emailService.enviaEmail(tarefa);
-            log.info("Email enviado para o usuário" + tarefa.getEmailUsuario());
-            tarefasService.alteraStatus(StatusNotificacaoEnum.NOTIFICADO, tarefa.getId(),
+        List<TaskDTOResponse> taskList = taskService.findScheduledTasksByPeriod(currentHour, futureHour, token);
+        log.info("Tarefas encontradas" + taskList);
+        taskList.forEach(task -> {
+            emailService.sendEmail(task);
+            log.info("Email enviado para o usuário" + task.getUserEmail());
+            taskService.changeStatus(NotificationStatusEnum.NOTIFICADO, task.getId(),
                     token);
         });
         log.info("Finalizada a busca e notificação de tarefas");
@@ -48,14 +47,14 @@ public class CronService {
 
 
         public String login(LoginRequestDTO dto) {
-            return usuarioService.loginUsuario(dto);
+            return userService.loginUser(dto);
 
         }
 
-        public LoginRequestDTO converteParaResquestDTO(){
+        public LoginRequestDTO convertToRequestDTO(){
             return LoginRequestDTO.builder()
                     .email(email)
-                    .senha(senha)
+                    .password(password)
                     .build();
         }
 }
